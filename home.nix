@@ -32,7 +32,8 @@
     enable = true;
     # `extraConfig` is raw Lua appended to the generated hyprland.lua;
     # `settings = {}` means HM generates nothing of its own to clash with it.
-    # Hyprland 0.57 warns on hyprlang configs. Under Lua, `hyprctl dispatch`
+    # Hyprland 0.57 reads only Lua (hyprlang support is gone; rolling back
+    # means 0.56 too: scripts/rollback-hyprland-0.56.sh). `hyprctl dispatch`
     # takes a Lua expression (`hyprctl dispatch 'hl.dsp.dpms({action="on"})'`),
     # not the old `dispatch dpms on` form.
     configType = "lua";

@@ -5,7 +5,7 @@
 -- configProvider: lua), delete ~/.config/hypr/hyprland.conf and monitor.conf.
 -- They are unmanaged hyprlang copies restored by hand so the pre-upgrade 0.56
 -- session kept its binds; deleting them earlier could reload that session
--- into its stub config.
+-- into its stub config. If 0.57 goes badly: scripts/rollback-hyprland-0.56.sh.
 
 -- Host-specific monitor config is loaded from ~/.config/hypr/monitor.lua
 dofile(os.getenv("HOME") .. "/.config/hypr/monitor.lua")
