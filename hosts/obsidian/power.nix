@@ -140,6 +140,13 @@
 
   # On wall power there is no battery to run out, so plain suspend: no periodic
   # wake-ups, and an instant resume when the lid opens.
+  #
+  # Never hibernate on AC. profile.toml already keeps every AC trigger off
+  # hibernate, but once a suspend-then-hibernate has STARTED (on battery),
+  # systemd hibernates on its timer even if AC is plugged in meanwhile:
+  # HibernateOnACPower defaults to yes. 2026-11-19: idle-suspended at 23:27,
+  # hibernated at 00:17. With this off, the countdown only runs on battery.
+  systemd.sleep.settings.Sleep.HibernateOnACPower = false;
 
   # --- Power button: suspend on wall power, hibernate on battery ---------------
   # A short press never powers off (the logind default): it is the
