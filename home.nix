@@ -301,6 +301,11 @@
   programs.foot.enable = true;
 
   # =========================================================================
+  # Kitty Terminal
+  # =========================================================================
+  home.file.".config/kitty/kitty.conf".source = ./dotfiles/kitty/kitty.conf;
+
+  # =========================================================================
   # Brave — force XWayland to restore middle-click (primary-selection) paste
   # =========================================================================
   # Symptom (2026-06): selecting text in foot and middle-clicking into Brave
