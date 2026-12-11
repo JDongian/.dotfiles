@@ -38,6 +38,58 @@
   #     before or after this, it meets a clean, claimable fprintd. "Keep
   #     trying" replaces "restart once and hope the timing is right."
   # ===========================================================================
+  # 2026-11-10 — the resume try-restart KILLS THE COMPOSITOR on Hyprland 0.57.
+  # FIXED by turning it off: lock.restart_on_resume = false in
+  # /etc/nixos/hyprpower/profile.toml. This supersedes the 2026-10-13 `sleep 2`
+  # mitigation below (that delay no longer runs) and rules out "option C"
+  # further down: its step (a) kills hyprlock before sleep, also while locked.
+  # ===========================================================================
+  # SYMPTOM: after a resume, every app gone and a lock screen that takes no
+  # input. `ps` shows `Hyprland --watchdog-fd 4 --safe-mode --locked`.
+  #
+  # TIMELINE (second occurrence; the 15:47 one has the same shape):
+  #   17:23:33.30  hypridle after_sleep_cmd: dpms on; sleep 2; try-restart
+  #   17:23:35.39  systemd stops the old hyprlock (session locked; its lock
+  #                surface is destroyed). Hyprland's last log line:
+  #                WARN "SessionLockSurface object remains but surface is
+  #                being destroyed???"
+  #   17:23:35.63  new hyprlock: "Failed to initialize EGL", "Couldn't bind to
+  #                ext-session-lock-v1": compositor already gone. hypridle,
+  #                the portals and pipewire lose the display.
+  #                start-hyprland restarts it as --safe-mode --locked.
+  #
+  # WHY THAT STRANDS YOU: start-hyprland (Hyprland 0.57 start/src/main.cpp)
+  # passes --safe-mode after any exit that isn't clean, and --locked if it was
+  # locked. Safe mode generates a stub config instead of reading hyprland.lua,
+  # so misc:allow_session_lock_restore is false and
+  # CSessionLockManager::onNewSessionLock refuses every new hyprlock. The
+  # session is locked with nothing able to unlock it.
+  #
+  # CERTAIN: the trigger. Both Hyprland deaths came within ~200ms of hyprlock
+  # being stopped while locked, out of 19 such stops across the two sessions
+  # (the other 17 survived the same warning).
+  # NOT KNOWN: why Hyprland exits. No coredump, no crash report in
+  # ~/.cache/hyprland, so it was not SIGSEGV/SIGABRT, which the crash
+  # reporter catches. Its stderr goes to tty1, which was overwritten, and
+  # hyprland.log is an unflushed std::ofstream that loses its tail. To catch
+  # it next time, run start-hyprland with stderr sent to a file.
+  #
+  # RECOVERY when it happens anyway (from a tty or ssh, as joshua; from a
+  # root shell add --machine=joshua@.host to systemctl):
+  #   export XDG_RUNTIME_DIR=/run/user/1000
+  #   export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1)
+  #   hyprctl dispatch 'hl.dsp.exit()'   # clean exit -> back to tuigreet
+  # Then log in on tty1. Re-enabling lock restore in the safe-mode session
+  #   hyprctl eval 'hl.config({ misc = { allow_session_lock_restore = true } })'
+  #   systemctl --user restart hyprlock.service
+  # does attach a working locker, but the session is still safe mode (no
+  # dvorak, no binds), so a clean exit and fresh login is the better route.
+  #
+  # REVISIT: re-enable restart_on_resume only after checking the Hyprland
+  # changelog for a session-lock client-teardown fix, AND after hyprlock gets
+  # an fprint re-claim retry (#711/#577), since that would make the restart
+  # unnecessary anyway.
+  # ===========================================================================
   # 2026-10-13 — locker FROZE after a hibernate resume: finger on the reader
   # before the compositor confirmed the lock. hyprlock bug, unfixed upstream;
   # MITIGATED by `sleep 2` before the resume try-restart (hyprpower). This
@@ -221,6 +273,21 @@
   #
   # NOTE this is hyprlock ONLY. `sudo`, login, greetd etc. keep pam_fprintd.
   security.pam.services.hyprlock.fprintAuth = false;
+
+  # hyprlock 0.9.7 re-arms the reader on wake only if `verifying` is false, but
+  # nothing clears it when sleep starts. So an instance that had claimed the
+  # reader before sleep (idle lock, or any second resume) never re-claims, and
+  # the fprintd-presleep stop has already killed its claim. Journal 2026-11-20:
+  # 7/7 such resumes came back with a dead reader. The patch drops the
+  # device on sleep so the wake handler claims fresh, which is what
+  # restart_on_resume used to do by killing hyprlock (now off, see above).
+  nixpkgs.overlays = [
+    (final: prev: {
+      hyprlock = prev.hyprlock.overrideAttrs (o: {
+        patches = (o.patches or [ ]) ++ [ ./hyprlock-fprint-resume.patch ];
+      });
+    })
+  ];
 
   systemd.services.fprintd-presleep = {
     description = "Stop fprintd before sleep so no stale device survives resume";

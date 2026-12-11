@@ -29,7 +29,18 @@ unit = "hyprlock.service"
 # gets exactly ONE fprintd re-claim attempt across suspend: a stale locker
 # instance consumes it and then fails silently. Harmless but pointless
 # otherwise, so it is off in the default preset.
-restart_on_resume = true
+#
+# OFF since 2026-11-10: NOT harmless on Hyprland 0.57. The restart kills
+# hyprlock while the session is locked, and twice that day Hyprland itself
+# exited within ~200ms of the kill (15:47:37, 17:23:35; 2 of the 19
+# kill-while-locked events that day). start-hyprland then relaunched it as
+# `--safe-mode --locked`. Safe mode skips hyprland.lua, so
+# allow_session_lock_restore is off and every respawned hyprlock is refused
+# ("Seems we got yeeten"): stuck at a dead lock screen and every app gone.
+# Cost of turning it off: after resume, fingerprint unlock may fail silently
+# again (password always works). Full write-up:
+# /etc/nixos/hosts/obsidian/fingerprint.nix, the 2026-11-10 block.
+restart_on_resume = false
 
 [idle.dim]
 ac      = "2m"

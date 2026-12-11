@@ -173,6 +173,7 @@ in
     brightnessctl
     dunst
     foot
+    kitty
     fuzzel
     grim
     hyprcursor

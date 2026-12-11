@@ -1,0 +1,14 @@
+--- a/src/auth/Fingerprint.cpp	2026-11-20 21:08:13.738986367 -0800
++++ b/src/auth/Fingerprint.cpp	2026-11-20 21:08:13.774175971 -0800
+@@ -99,7 +99,10 @@
+             return;
+         Log::logger->log(Log::INFO, "fprint: PrepareForSleep (start: {})", start);
+         m_sDBUSState.sleeping = start;
+-        if (!m_sDBUSState.sleeping && !m_sDBUSState.verifying)
++        if (start) {
++            m_sDBUSState.verifying = false;
++            m_sDBUSState.device.reset();
++        } else if (!m_sDBUSState.verifying)
+             startVerify();
+     });
+ }

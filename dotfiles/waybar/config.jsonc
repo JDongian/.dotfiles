@@ -49,6 +49,16 @@
 
     "hyprland/workspaces": {
         "format": "{icon}",
+        "tooltips": {
+            "1": "messaging",
+            "2": "reading",
+            "4": "system",
+            "7": "app dev",
+            "8": "ops &amp; metrics",
+            "9": "email",
+            "10": "finance",
+            "default": ""
+        },
         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
     },

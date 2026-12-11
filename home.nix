@@ -100,9 +100,10 @@
       Type = "simple";
       # Re-pick the time-of-day wallpaper on EVERY lock. This unit is the one
       # choke point all lock paths funnel through — hypridle's 300s timeout,
-      # before_sleep_cmd on suspend, manual `loginctl lock-session`, and the
-      # after_sleep_cmd `try-restart` that re-arms the fingerprint reader on
-      # resume — so a laptop suspended at noon and opened at midnight comes
+      # before_sleep_cmd on suspend, and manual `loginctl lock-session` (the
+      # after_sleep_cmd `try-restart` is off since 2026-11-10: killing the
+      # locker while locked crashes Hyprland 0.57; see fingerprint.nix)
+      # — so a laptop suspended at noon and opened at midnight comes
       # back to the night variant. `-` prefix: a failure here must never block
       # the locker from starting, since that would leave the session unlocked.
       ExecStartPre = "-%h/.local/bin/lockscreen-wallpaper";
