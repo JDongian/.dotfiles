@@ -91,7 +91,6 @@ in
     zip
     android-tools
     clang
-    code-cursor
     claude-code
     deno
     dwdiff
