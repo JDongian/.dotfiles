@@ -430,17 +430,5 @@
         runHook postInstall
       '';
     }))
-    # XCursor build of the same theme. The hyprcursor one above is invisible to
-    # libwayland-cursor clients like slurp (hyprshot -m region), which fell
-    # back to a tiny built-in cursor because XCURSOR_THEME=McMojave matched
-    # nothing.
-    (pkgs.runCommand "mcmojave-xcursor" {
-      src = pkgs.fetchFromGitHub {
-        owner = "vinceliuice";
-        repo = "McMojave-cursors";
-        rev = "7d0bfc1f91028191cdc220b87fd335a235ee4439";
-        hash = "sha256-4YqSucpxA7jsuJ9aADjJfKRPgPR89oq2l0T1N28+GV0=";
-      };
-    } "mkdir -p $out/share/icons && cp -r $src/dist $out/share/icons/McMojave")
   ];
 }
