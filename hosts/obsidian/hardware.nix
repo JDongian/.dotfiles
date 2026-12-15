@@ -41,6 +41,16 @@
   # boot and narrow the rule if you want it tight.
   services.fprintd.enable = true;
 
+  # Touchpad/TrackPoint: SYNA8004 over i2c-hid. The TrackPoint's physical
+  # buttons report through its "SYNA8004:00 06CB:CD8B Mouse" node, which can
+  # miss a release and leave BTN_LEFT held in the kernel (2026-12-14). Symptom:
+  # hover and scroll work, but no click reaches any window, and hyprshot's
+  # region select ends on the first click. Lock/unlock and Hyprland reloads
+  # don't clear it. First try pressing and releasing the left TrackPoint
+  # button. Otherwise rebind the driver (touchpad drops out for ~1s):
+  #   echo i2c-SYNA8004:00 | sudo tee /sys/bus/i2c/drivers/i2c_hid_acpi/unbind
+  #   echo i2c-SYNA8004:00 | sudo tee /sys/bus/i2c/drivers/i2c_hid_acpi/bind
+
   # Dvorak. Note this DIFFERS from tile (QWERTY) -- set here rather than in
   # the shared configuration.nix so tile is unaffected. console.keyMap covers
   # the TTYs; the Wayland/Hyprland layout is separate and lives in the
