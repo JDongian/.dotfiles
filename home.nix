@@ -372,7 +372,7 @@
         <test name="prgname"><string>chrome</string></test>
         <test name="family"><string>monospace</string></test>
         <edit name="family" mode="prepend" binding="strong">
-          <string>JetBrainsMono Nerd Font Mono</string>
+          <string>Cousine</string>
         </edit>
       </match>
     </fontconfig>
