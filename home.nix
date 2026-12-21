@@ -361,6 +361,23 @@
     </fontconfig>
   '';
 
+  # Chrome (Skia) can't draw bitmap-only fonts: generic "monospace" resolved
+  # to gohufont and every <code>/<pre> rendered blank. Give Chrome alone an
+  # outline mono; everything else keeps gohufont.
+  xdg.configFile."fontconfig/conf.d/49-chrome-outline-monospace.conf".text = ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+    <fontconfig>
+      <match target="pattern">
+        <test name="prgname"><string>chrome</string></test>
+        <test name="family"><string>monospace</string></test>
+        <edit name="family" mode="prepend" binding="strong">
+          <string>JetBrainsMono Nerd Font Mono</string>
+        </edit>
+      </match>
+    </fontconfig>
+  '';
+
   # =========================================================================
   # Misc Programs
   # =========================================================================
